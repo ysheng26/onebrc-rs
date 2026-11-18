@@ -1,0 +1,5 @@
+Dolisie;31.0
+Tromsø;10.4
+Almaty;12.0
+Ghanzi;40.4
+Ouahigouya;9.4
