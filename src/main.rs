@@ -55,7 +55,7 @@ fn write_output(hashmap: HashMap<String, Stat>) -> Result<(), Box<dyn std::error
         let max = stat.max;
         let avg = stat.sum / (stat.count as f64);
         let avg = (avg * 10.0 + 0.5).floor() / 10.0;
-        let s = format!("{city}={min:.1}/{max:.1}/{avg:.1}");
+        let s = format!("{city}={min:.1}/{avg:.1}/{max:.1}");
         output.push(s);
     }
     let s = output.join(", ");
