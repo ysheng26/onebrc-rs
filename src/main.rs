@@ -84,9 +84,10 @@ fn update_hashmap(hashmap: &mut HashMap<String, Stat>, row: Row) {
 
 fn parse_row(line: String) -> Result<Row, Box<dyn std::error::Error>> {
     // asdf;1234
-    let xs: Vec<&str> = line.split(';').collect();
-    let city = xs.get(0).ok_or("missing city")?.to_string();
-    let temp = xs.get(1).ok_or("missing temp")?.parse::<f64>()?;
+    // let xs: Vec<&str> = line.split(';').collect();
+    let (city, temp) = line.split_once(';').ok_or("malform data")?;
+    let city = city.to_string();
+    let temp = temp.parse::<f64>()?;
 
     Ok(Row { city, temp })
 }
