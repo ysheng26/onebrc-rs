@@ -41,7 +41,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // - Format: `{Abha=-23.0/18.0/59.2, Abidjan=-16.2/26.0/67.3, ...}`
 fn write_output(hashmap: HashMap<String, Stat>) -> Result<(), Box<dyn std::error::Error>> {
     let mut f = File::create(OUTPUT_PATH)?;
-    f.write(b"{")?;
 
     let mut city_list: Vec<_> = hashmap.keys().collect();
     city_list.sort();
@@ -49,7 +48,7 @@ fn write_output(hashmap: HashMap<String, Stat>) -> Result<(), Box<dyn std::error
     let mut output: Vec<String> = Vec::new();
 
     // for (i, (city, stat)) in hashmap.iter().enumerate() {
-    for (_, city) in city_list.iter().enumerate() {
+    for city in city_list.iter() {
         let stat = hashmap.get(*city).ok_or("missing city")?;
         let min = stat.min;
         let max = stat.max;
@@ -58,9 +57,8 @@ fn write_output(hashmap: HashMap<String, Stat>) -> Result<(), Box<dyn std::error
         let s = format!("{city}={min:.1}/{avg:.1}/{max:.1}");
         output.push(s);
     }
-    let s = output.join(", ");
+    let s = format!("{{{}}}", output.join(", "));
     f.write_all(s.as_bytes())?;
-    f.write(b"}")?;
     Ok(())
 }
 
