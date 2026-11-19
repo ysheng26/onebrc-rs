@@ -5,8 +5,8 @@ use std::{
 };
 
 #[derive(Debug)]
-struct Row {
-    city: String,
+struct Row<'a> {
+    city: &'a str,
     temp: f64,
 }
 
@@ -30,7 +30,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut hashmap = HashMap::<String, Stat>::new();
     for line in reader.lines() {
         let line = line?;
-        let row = parse_row(line)?;
+        let row = parse_row(&line)?;
         update_hashmap(&mut hashmap, row);
         // println!("{:?}", hashmap);
     }
@@ -62,31 +62,29 @@ fn write_output(hashmap: HashMap<String, Stat>) -> Result<(), Box<dyn std::error
     Ok(())
 }
 
-fn update_hashmap(hashmap: &mut HashMap<String, Stat>, row: Row) {
-    // match city_list.binary_search(&row.city) {
-    //     Ok(_) => {}
-    //     Err(pos) => {
-    //         city_list.insert(pos, row.city.clone());
-    //     }
-    // }
-
-    let x = hashmap.entry(row.city).or_insert(Stat {
-        min: row.temp,
-        max: row.temp,
-        sum: 0.0,
-        count: 0,
-    });
-    x.min = f64::min(x.min, row.temp);
-    x.max = f64::max(x.max, row.temp);
-    x.sum += row.temp;
-    x.count += 1;
+fn update_hashmap<'a>(hashmap: &mut HashMap<String, Stat>, row: Row<'a>) {
+    if let Some(x) = hashmap.get_mut(row.city) {
+        x.min = f64::min(x.min, row.temp);
+        x.max = f64::max(x.max, row.temp);
+        x.sum += row.temp;
+        x.count += 1;
+    } else {
+        hashmap.insert(
+            row.city.to_string(),
+            Stat {
+                min: row.temp,
+                max: row.temp,
+                sum: row.temp,
+                count: 1,
+            },
+        );
+    }
 }
 
-fn parse_row(line: String) -> Result<Row, Box<dyn std::error::Error>> {
+fn parse_row(line: &str) -> Result<Row<'_>, Box<dyn std::error::Error>> {
     // asdf;1234
     // let xs: Vec<&str> = line.split(';').collect();
     let (city, temp) = line.split_once(';').ok_or("malform data")?;
-    let city = city.to_string();
     let temp = temp.parse::<f64>()?;
 
     Ok(Row { city, temp })
