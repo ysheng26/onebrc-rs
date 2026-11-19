@@ -26,13 +26,17 @@ const OUTPUT_PATH: &str = "./expected.txt";
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // let file = File::open("./measurements.txt")?;
     let file = File::open(INPUT_PATH)?;
-    let reader = BufReader::new(file);
+    let mut reader = BufReader::new(file);
     let mut hashmap = HashMap::<String, Stat>::new();
-    for line in reader.lines() {
-        let line = line?;
+    let mut line = String::new();
+    loop {
+        let count = reader.read_line(&mut line)?;
+        if count == 0 {
+            break;
+        }
         let row = parse_row(&line)?;
         update_hashmap(&mut hashmap, row);
-        // println!("{:?}", hashmap);
+        line.clear();
     }
     write_output(hashmap)?;
     Ok(())
@@ -84,6 +88,7 @@ fn update_hashmap<'a>(hashmap: &mut HashMap<String, Stat>, row: Row<'a>) {
 fn parse_row(line: &str) -> Result<Row<'_>, Box<dyn std::error::Error>> {
     // asdf;1234
     // let xs: Vec<&str> = line.split(';').collect();
+    let line = line.trim_end();
     let (city, temp) = line.split_once(';').ok_or("malform data")?;
     let temp = temp.parse::<f64>()?;
 
