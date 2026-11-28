@@ -1,5 +1,7 @@
 /target
 /expected.txt
+/measurements.txt
+/expected-py.txt
 /measurements-10m.txt
 /expected-10m.txt
 /expected-py-10m.txt
