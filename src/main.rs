@@ -1,7 +1,9 @@
 use memchr::memchr;
 use memmap2::Mmap;
+use rayon::prelude::*;
 use std::error::Error;
-use std::{collections::HashMap, fs::File, io::Write, thread};
+use std::num::NonZero;
+use std::{collections::HashMap, fs::File, io::Write};
 
 #[derive(Debug)]
 struct Row<'a> {
@@ -29,23 +31,14 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     let mut hashmap = HashMap::<&[u8], Stat>::new();
 
     let n = std::thread::available_parallelism()?;
+    let n = NonZero::new(n.get() * 8).unwrap();
     let chunk_indicies = chunk_by(n, &mmap);
-
-    let results = thread::scope(|s| {
-        let mut handles = Vec::new();
-        for p in chunk_indicies {
-            let data = &mmap[p.0..p.1];
-            let x = s.spawn(|| handle_chunk(data));
-            handles.push(x);
-        }
-        handles
-            .into_iter()
-            .map(|h| h.join().expect("thread panic"))
-            .collect::<Vec<_>>()
-    });
+    let results: Vec<_> = chunk_indicies
+        .par_iter()
+        .map(|&(i, j)| handle_chunk(&mmap[i..j]).unwrap())
+        .collect();
 
     for partial in results {
-        let partial = partial?;
         merge(&mut hashmap, partial);
     }
 
